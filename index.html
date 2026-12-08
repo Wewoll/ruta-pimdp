@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Ruta CV a Pie · Parque Industrial Gral. Savio (MDP)</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-mobile-view="map">
+  <div class="app-shell">
+    <!-- Cabecera compacta con métricas en vivo -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Ruta CV · Parque Industrial Savio</h1>
+          <p class="subtitle">Mar del Plata · Planificador peatonal offline-ready</p>
+        </div>
+      </div>
+
+      <div class="topbar-metrics" aria-live="polite">
+        <div class="metric-chip">
+          <span class="metric-label">Paradas</span>
+          <strong id="metric-stops">0</strong>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-label">Distancia</span>
+          <strong id="metric-distance">0,0 km</strong>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-label">Tiempo total</span>
+          <strong id="metric-time">0 min</strong>
+        </div>
+        <span id="route-source-badge" class="source-badge" title="Motor de trazado de calles">Calculando…</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Panel lateral (en móvil se alterna con las pestañas Caminata / Filtros) -->
+      <aside class="sidebar">
+        <div class="desktop-tabs" role="tablist">
+          <button type="button" class="desktop-tab active" data-panel="walk" role="tab" aria-selected="true">
+            Modo Caminata <span class="tab-count" id="walk-tab-count">0</span>
+          </button>
+          <button type="button" class="desktop-tab" data-panel="filters" role="tab" aria-selected="false">
+            Ruta y Filtros
+          </button>
+        </div>
+
+        <!-- PANEL 1: MODO CAMINATA -->
+        <section id="panel-walk" class="panel active" aria-label="Modo caminata">
+          <div class="walk-toolbar">
+            <div class="progress-summary">
+              <div class="progress-row">
+                <span id="walk-progress-text">0 de 0 gestionadas</span>
+                <span id="walk-time-breakdown" class="muted-small"></span>
+              </div>
+              <div class="progress-track">
+                <div id="walk-progress-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="walk-actions">
+              <button type="button" id="btn-only-pending" class="btn btn-primary btn-sm">
+                Recalcular ruta solo con pendientes
+              </button>
+              <button type="button" id="btn-show-all-stops" class="btn btn-ghost btn-sm hidden">
+                Mostrar todas
+              </button>
+            </div>
+          </div>
+
+          <div id="walk-stop-list" class="stop-list"></div>
+
+          <!-- Empresas sin ubicación en Mapa Municipal dentro de los rubros/filtros activos -->
+          <div id="no-coords-section" class="no-coords-section hidden">
+            <div class="section-divider">
+              <span>Sin ubicación en Mapa Municipal</span>
+              <span id="no-coords-count" class="pill pill-warn">0</span>
+            </div>
+            <p class="helper-text">
+              Excluidas del trazado GPS/TSP porque no tienen marcador municipal. Podés abrir sus enlaces y registrar estado/notas aquí.
+            </p>
+            <div id="no-coords-list" class="stop-list"></div>
+          </div>
+        </section>
+
+        <!-- PANEL 2: SELECCIÓN, CONFIGURACIÓN DE RUTA Y RESPALDO -->
+        <section id="panel-filters" class="panel" aria-label="Configuración de ruta y selección de empresas">
+          <!-- Configuración del recorrido -->
+          <div class="card-section">
+            <h2 class="section-title">Configuración de ruta</h2>
+
+            <div class="form-group">
+              <label for="start-mode">Punto de inicio</label>
+              <select id="start-mode" class="input">
+                <option value="access">Acceso principal · Av. Pte. Perón (Ruta 88) y Calle 6</option>
+                <option value="gps">Mi ubicación GPS actual</option>
+                <option value="company">Una empresa seleccionada…</option>
+              </select>
+            </div>
+
+            <div id="gps-controls" class="form-group inline-row hidden">
+              <button type="button" id="btn-locate-gps" class="btn btn-secondary btn-sm">
+                Actualizar ubicación GPS
+              </button>
+              <span id="gps-status-text" class="muted-small">Sin fijar todavía</span>
+            </div>
+
+            <div id="start-company-group" class="form-group hidden">
+              <label for="start-company-select">Empresa de inicio</label>
+              <select id="start-company-select" class="input"></select>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>Tipo de recorrido</label>
+                <div class="segmented" role="group" aria-label="Tipo de recorrido">
+                  <button type="button" id="btn-roundtrip" class="seg-btn active">Ida y vuelta</button>
+                  <button type="button" id="btn-oneway" class="seg-btn">Solo ida</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="minutes-per-stop">Min. por portería</label>
+                <input id="minutes-per-stop" type="number" class="input" min="0" max="60" step="1" value="5" />
+              </div>
+            </div>
+
+            <div class="inline-row">
+              <button type="button" id="btn-recalculate" class="btn btn-primary btn-block">
+                Recalcular ruta óptima
+              </button>
+            </div>
+          </div>
+
+          <!-- Rubros -->
+          <div class="card-section">
+            <div class="section-header-row">
+              <h2 class="section-title">Rubros</h2>
+              <div class="mini-links">
+                <button type="button" id="btn-rubros-default" class="link-btn">Solo Alim. + Cereal.</button>
+                <button type="button" id="btn-rubros-all" class="link-btn">Todos</button>
+                <button type="button" id="btn-rubros-none" class="link-btn">Ninguno</button>
+              </div>
+            </div>
+            <div id="rubros-container" class="rubros-grid"></div>
+          </div>
+
+          <!-- Pegar lista con fuzzy matching -->
+          <div class="card-section">
+            <details id="paste-details">
+              <summary class="section-title clickable">
+                Pegar lista de empresas (filtro rápido fuzzy)
+                <span id="paste-active-pill" class="pill pill-accent hidden">Activa</span>
+              </summary>
+              <p class="helper-text">
+                Pegá un nombre por línea (ej. <em>Antares</em>, <em>Cabrales</em>, <em>Toledo</em>). Busca coincidencias aproximadas y selecciona solo esas empresas.
+              </p>
+              <textarea
+                id="paste-list-input"
+                class="input textarea"
+                rows="4"
+                placeholder="Cabrales&#10;Antares&#10;Havanna&#10;Lamb Weston"
+              ></textarea>
+              <div class="inline-row">
+                <button type="button" id="btn-apply-paste" class="btn btn-primary btn-sm">Aplicar lista</button>
+                <button type="button" id="btn-clear-paste" class="btn btn-ghost btn-sm">Limpiar lista</button>
+              </div>
+              <div id="paste-feedback" class="paste-feedback hidden"></div>
+            </details>
+          </div>
+
+          <!-- Selección individual -->
+          <div class="card-section">
+            <div class="section-header-row">
+              <h2 class="section-title">Empresas (<span id="company-list-count">0</span>)</h2>
+              <button type="button" id="btn-reset-overrides" class="link-btn hidden">Restablecer manuales</button>
+            </div>
+            <input
+              id="company-search"
+              type="search"
+              class="input"
+              placeholder="Buscar por nombre, calle o rubro…"
+              autocomplete="off"
+            />
+            <div id="company-selector-list" class="company-selector-list"></div>
+          </div>
+
+          <!-- Respaldo JSON -->
+          <div class="card-section">
+            <h2 class="section-title">Respaldo y datos guardados</h2>
+            <p class="helper-text">
+              Los estados, notas y sedes intercambiadas se guardan automáticamente en este dispositivo (<code>localStorage</code>).
+            </p>
+            <div class="inline-row">
+              <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm">Exportar JSON</button>
+              <label class="btn btn-secondary btn-sm file-btn">
+                Importar JSON
+                <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+              </label>
+              <button type="button" id="btn-reset-statuses" class="btn btn-danger-ghost btn-sm">Limpiar estados</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Mapa Leaflet -->
+      <main class="map-pane" aria-label="Mapa interactivo de la ruta">
+        <div id="map"></div>
+
+        <!-- Controles flotantes sobre el mapa -->
+        <div class="map-floating-top">
+          <button type="button" id="btn-fit-route" class="map-pill-btn" title="Ajustar mapa a toda la ruta">
+            Encuadrar ruta
+          </button>
+          <button type="button" id="btn-map-only-pending" class="map-pill-btn" title="Recalcular ruta solo con pendientes">
+            Solo pendientes
+          </button>
+        </div>
+
+        <!-- Leyenda compacta -->
+        <div class="map-legend" aria-label="Referencias de pines">
+          <span class="legend-item"><i class="dot dot-pendiente"></i>Pendiente</span>
+          <span class="legend-item"><i class="dot dot-entregado"></i>Entregado</span>
+          <span class="legend-item"><i class="dot dot-mail_web"></i>Mail/Web</span>
+          <span class="legend-item"><i class="dot dot-cerrado"></i>Cerrado</span>
+          <span class="legend-item"><i class="dot dot-secondary"></i>Planta extra</span>
+        </div>
+      </main>
+    </div>
+
+    <!-- Navegación inferior para celulares -->
+    <nav class="mobile-nav" aria-label="Navegación móvil">
+      <button type="button" class="mobile-nav-btn active" data-mobile-target="map">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6-2-6 2v14l6-2 6 2 6-2V4l-6 2zm-6 0l6 2v10l-6-2V6z"/></svg>
+        <span>Mapa</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-mobile-target="walk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></svg>
+        <span>Caminata <em id="mobile-walk-badge">0</em></span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-mobile-target="filters">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
+        <span>Filtros</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Banner de error si falla la carga de empresas.json -->
+  <div id="fatal-banner" class="fatal-banner hidden" role="alert"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
