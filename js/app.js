@@ -15,7 +15,7 @@ const ACCESS_POINT = {
 };
 
 const STORAGE_STATE_KEY = "ruta_pimdp_state_v1";
-const STORAGE_DATA_CACHE_KEY = "ruta_pimdp_dataset_cache_v1";
+const STORAGE_DATA_CACHE_KEY = "ruta_pimdp_dataset_cache_v3";
 
 const DEFAULT_RUBROS = ["Alimenticios", "Cerealeras"];
 
@@ -436,10 +436,23 @@ function createStartIcon(isGps) {
   });
 }
 
+function buildPopupProfileHtml(company) {
+  const sub = (company.subrubro || "").trim();
+  const desc = (company.descripcion || "").trim();
+  if (!sub && !desc) return "";
+  return `
+    <div class="popup-profile">
+      ${sub ? `<span class="pill pill-subrubro">${escapeHtml(sub)}</span>` : ""}
+      ${desc ? `<p class="popup-desc">${escapeHtml(desc)}</p>` : ""}
+    </div>
+  `;
+}
+
 function buildPrimaryPopupHtml(company, orderNum) {
   const st = getStatus(company.id);
   const multiCount = company._resolvedSecondaries.length;
   const gmaps = googleMapsUrl(company.lat, company.lng);
+  const profileHtml = buildPopupProfileHtml(company);
 
   const contactLines = [];
   if (company.direccion) {
@@ -478,6 +491,7 @@ function buildPrimaryPopupHtml(company, orderNum) {
     <div class="popup-box">
       <span class="popup-badge primary">Parada #${orderNum} · ${escapeHtml(company.rubro)}</span>
       <h3 class="popup-title">${escapeHtml(company.nombre)}</h3>
+      ${profileHtml}
       ${multiInfo}
       <div class="popup-contact">${contactLines.join("")}</div>
       <div class="popup-status-row">${statusButtons}</div>
@@ -490,6 +504,7 @@ function buildPrimaryPopupHtml(company, orderNum) {
 
 function buildSecondaryPopupHtml(company, sec, secLabel) {
   const gmaps = googleMapsUrl(sec.lat, sec.lng);
+  const profileHtml = buildPopupProfileHtml(company);
   const contactLines = [];
   if (sec.direccion) {
     contactLines.push(`<span><strong>Dir.:</strong> ${escapeHtml(sec.direccion)}</span>`);
@@ -509,6 +524,7 @@ function buildSecondaryPopupHtml(company, sec, secLabel) {
     <div class="popup-box">
       <span class="popup-badge secondary">Ubicación adicional (${escapeHtml(secLabel)})</span>
       <h3 class="popup-title">Ubicación adicional de ${escapeHtml(company.nombre)}</h3>
+      ${profileHtml}
       <p class="popup-sub">No se duplica en el recorrido TSP; la ruta pasa por la sede principal.</p>
       <div class="popup-contact">${contactLines.join("")}</div>
       <div class="popup-actions">
@@ -924,6 +940,12 @@ function renderStopCardHtml(comp, orderNum) {
     multiCount > 0
       ? `<button type="button" class="pill pill-multi" data-highlight-multi="${escapeHtml(comp.id)}" title="Ver ubicaciones adicionales en el mapa">+${multiCount} planta${multiCount > 1 ? "s" : ""} extra${comp._isSwapped ? " · swap" : ""}</button>`
       : "";
+  const subrubroBadge = (comp.subrubro || "").trim()
+    ? `<span class="pill pill-subrubro">${escapeHtml(comp.subrubro.trim())}</span>`
+    : "";
+  const descHtml = (comp.descripcion || "").trim()
+    ? `<p class="stop-desc">${escapeHtml(comp.descripcion.trim())}</p>`
+    : "";
 
   return `
     <article class="stop-card status-${status}" data-card-id="${escapeHtml(comp.id)}">
@@ -933,8 +955,10 @@ function renderStopCardHtml(comp, orderNum) {
           <h3 class="stop-name">${escapeHtml(comp.nombre)}</h3>
           <div class="stop-meta">
             <span class="pill">${escapeHtml(comp.rubro)}</span>
+            ${subrubroBadge}
             ${multiBadge}
           </div>
+          ${descHtml}
           ${comp.direccion ? `<p class="stop-address">${escapeHtml(comp.direccion)}</p>` : ""}
         </div>
       </div>
@@ -976,6 +1000,13 @@ function renderNoCoordsCardHtml(comp) {
     links.push(`<a class="chip-link" href="mailto:${escapeHtml(comp.email)}">Email</a>`);
   }
 
+  const subrubroBadge = (comp.subrubro || "").trim()
+    ? `<span class="pill pill-subrubro">${escapeHtml(comp.subrubro.trim())}</span>`
+    : "";
+  const descHtml = (comp.descripcion || "").trim()
+    ? `<p class="stop-desc">${escapeHtml(comp.descripcion.trim())}</p>`
+    : "";
+
   return `
     <article class="stop-card no-coords-card status-${status}" data-card-id="${escapeHtml(comp.id)}">
       <div class="stop-header">
@@ -984,8 +1015,10 @@ function renderNoCoordsCardHtml(comp) {
           <h3 class="stop-name">${escapeHtml(comp.nombre)}</h3>
           <div class="stop-meta">
             <span class="pill">${escapeHtml(comp.rubro)}</span>
+            ${subrubroBadge}
             <span class="pill pill-warn">Sin ubicación en Mapa Municipal</span>
           </div>
+          ${descHtml}
         </div>
       </div>
       ${links.length ? `<div class="stop-links">${links.join("")}</div>` : ""}
@@ -1156,7 +1189,9 @@ function renderCompanySelector() {
   const q = normalizeText(state.searchQuery);
   const filtered = state.companies.filter((c) => {
     if (!q) return true;
-    const hay = normalizeText(`${c.nombre} ${c.nombre_mapa || ""} ${c.rubro} ${c.direccion || ""}`);
+    const hay = normalizeText(
+      `${c.nombre} ${c.nombre_mapa || ""} ${c.rubro} ${c.subrubro || ""} ${c.descripcion || ""} ${c.direccion || ""}`
+    );
     return hay.includes(q);
   });
 
@@ -1175,6 +1210,7 @@ function renderCompanySelector() {
       const hasCoords = hasValidCoords(c);
       const checked = isCompanySelectedBase(c) ? "checked" : "";
       const multiCount = (c.ubicaciones_adicionales || []).length;
+      const subrubroText = (c.subrubro || "").trim();
       const webLink = c.web
         ? `<a href="${escapeHtml(c.web)}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">Web ↗</a>`
         : "";
@@ -1190,7 +1226,7 @@ function renderCompanySelector() {
           <div class="selector-row-info">
             <span class="selector-row-name">${escapeHtml(c.nombre)}</span>
             <div class="selector-row-sub">
-              <span>${escapeHtml(c.rubro)}</span>
+              <span>${escapeHtml(c.rubro)}${subrubroText ? ` · ${escapeHtml(subrubroText)}` : ""}</span>
               ${!hasCoords ? `<span class="pill pill-warn">Sin ubicación en Mapa Municipal</span>` : ""}
               ${multiCount > 0 ? `<span class="pill pill-multi">+${multiCount} lote${multiCount > 1 ? "s" : ""}</span>` : ""}
               ${webLink}
@@ -1646,9 +1682,12 @@ function bindGlobalEvents() {
 
 function registerServiceWorker() {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
-      // Silencioso si no aplica
-    });
+    navigator.serviceWorker
+      .register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => reg.update().catch(() => {}))
+      .catch(() => {
+        // Silencioso si no aplica
+      });
   }
 }
 

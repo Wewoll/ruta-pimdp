@@ -52,6 +52,295 @@ TARGET_RUBROS = [
 # (por GID municipal, para reproducibilidad exacta).
 MAPA_ONLY_RUBRO_OVERRIDES = {
     "1010482": "Alimenticios",  # Mattera Hnos S.A. (industria pesquera / alimentos, Calle 3)
+    "1012524": "Alimenticios",  # BLUE NOVA MPA S.A (proyecto planta de bebidas/aguas, Calle 2 100)
+    "1012529": "Alimenticios",  # SAORI S.A. (firma pesquera, Calle 6 299)
+}
+
+# Perfiles verificados de empresas (subrubro corto de 1-3 palabras y descripción concreta <= 140 chars).
+# Regla anti-alucinación: solo se incluyen datos verificados directamente en la web oficial de cada empresa
+# (las URLs publicadas en pimdq.com.ar/empresas/ y data/empresas.json). Las empresas sin web, con sitio
+# caído o bloqueado quedan deliberadamente vacías ("") para revisión/completado manual.
+# Clave: slug normalizado del nombre (sin prefijo numérico), para resistir reordenamientos futuros.
+VERIFIED_COMPANY_PROFILES: dict[str, dict[str, str]] = {
+    # --- Alimenticios ---
+    "cabrales-s-a": {
+        "subrubro": "Café e infusiones",
+        "descripcion": "Tostadora y elaboradora de café (molido, grano, cápsulas e instantáneo), té, yerba mate y endulzantes.",
+    },
+    "catesur-s-a": {
+        "subrubro": "Pesquera",
+        "descripcion": "Captura, procesamiento y exportación de productos pesqueros: merluza, langostino, calamar, abadejo, anchoíta y raya.",
+    },
+    "comercial-inal-2005-s-a": {
+        "subrubro": "Congelados",
+        "descripcion": "Elaboración y distribución de alimentos congelados (rebozados, milanesas y croquetas) en línea granel y retail.",
+    },
+    "congelados-artico": {
+        "subrubro": "Congelados",
+        "descripcion": "Alimentos congelados: productos del mar, empanados, pollo, croquetas, precocidos, línea veggie y papas fritas.",
+    },
+    "delpack-s-r-l": {
+        "subrubro": "Envasado alimenticio",
+        "descripcion": "Elaboración y envasado de alimentos para marcas blancas: polvos, deshidratados, líquidos y pastosos; planta sin gluten.",
+    },
+    "grangy-s-s-a": {
+        "subrubro": "Congelados",
+        "descripcion": "Elaboración de alimentos congelados: pollo, pescado, papas, vegetales, bocaditos, hamburguesas y milanesas de soja.",
+    },
+    "havanna-s-a": {
+        "subrubro": "Alfajores y dulces",
+        "descripcion": "Elaboración de alfajores, Havannets, galletitas, chocolates y dulce de leche, además de su cadena de cafeterías.",
+    },
+    "indaba-s-r-l": {
+        "subrubro": "Conservas cárnicas",
+        "descripcion": "Elaboración de alimentos enlatados y conservas de carne vacuna, porcina y de pollo para marcas y distribución.",
+    },
+    "laboratorios-pharmamerican-s-r-l": {
+        "subrubro": "Infusiones y salud",
+        "descripcion": "Desarrollo y fabricación de infusiones de hierbas y frutas en saquitos, suplementos nutricionales y medicamentos herbarios.",
+    },
+    "lamb-weston-alimentos-modernos-s-a": {
+        "subrubro": "Papas congeladas",
+        "descripcion": "Elaboración industrial de papas fritas y especialidades de papa congeladas en distintos cortes para retail y gastronomía.",
+    },
+    "lucciano-s-franchris2010-srl": {
+        "subrubro": "Helados",
+        "descripcion": "Elaboración de helado artesanal (gelato), paletas IcePops, alfajores y chocolates para sus locales en el país y el exterior.",
+    },
+    "marbella-s-a": {
+        "subrubro": "Conservas pesqueras",
+        "descripcion": "Elaboración de conservas de pescado, conservas de mar y salazón para consumo masivo y línea delicatessen.",
+    },
+    "milton-s-a-antares": {
+        "subrubro": "Cervecería",
+        "descripcion": "Elaboración de cerveza artesanal en múltiples estilos (como Kölsch y otras variedades) desde Mar del Plata.",
+    },
+    "omega-sur-s-a": {
+        "subrubro": "Aceite de pescado",
+        "descripcion": "Planta de refinación de aceites de pescado y producción de fuentes de Omega 3 para consumo humano e industria animal.",
+    },
+    "pepsico-de-argentina-s-r-l": {
+        "subrubro": "Snacks y bebidas",
+        "descripcion": "Elaboración y comercialización de alimentos, snacks y bebidas de marcas globales de consumo masivo.",
+    },
+    "planeta-biscuits-s-a": {
+        "subrubro": "Galletitas y snacks",
+        "descripcion": "Elaboración de galletitas integrales (marca Limbus Cookies, con y sin azúcar) y bocadillos snacks salados.",
+    },
+    "panacity-mdq-srl": {
+        "subrubro": "Panificados",
+        "descripcion": "Fábrica de panes de molde (blancos, integrales, con semillas, hamburguesas y panchos) y budines estilo artesanal.",
+    },
+    "surano-s-a": {
+        "subrubro": "Congelados",
+        "descripcion": "Elaboración de alimentos congelados IQF (marca Grupolar): pollo, pescado, bocaditos, verduras, frutas y línea veggie.",
+    },
+    "destileria-kalmar": {
+        "subrubro": "Destilería",
+        "descripcion": "Destilería artesanal de bebidas espirituosas (gin, vermú, negroni) y servicio de fasón para terceros; Empresa B certificada.",
+    },
+    "embalajes-marplatenses-s-a": {
+        "subrubro": "Envases de cartón",
+        "descripcion": "Fabricación de embalajes y cajas de cartón corrugado a medida con impresión flexográfica para uso industrial.",
+    },
+    "snacks-papiks": {
+        "subrubro": "Snacks salados",
+        "descripcion": "Fabricación propia de snacks salados: papas fritas, papas pay, palitos de harina y maní salado y crocante.",
+    },
+    "supermercado-toledo-s-a": {
+        "subrubro": "Supermercados",
+        "descripcion": "Cadena regional de supermercados de Mar del Plata (nave en el parque; actividad interna exacta no verificada en línea).",
+    },
+    "mar-de-messina-s-a": {
+        "subrubro": "Pesquera",
+        "descripcion": "Empresa pesquera marplatense dedicada a la captura y procesamiento de pescado.",
+    },
+    "santa-maria-del-mar-srl": {
+        "subrubro": "Pesquera / Mariscos",
+        "descripcion": "Elaboración y comercialización mayorista de productos pesqueros y mariscos.",
+    },
+    "wanchese-argentina": {
+        "subrubro": "Pesquera",
+        "descripcion": "Filial argentina del grupo pesquero Cooke/Wanchese dedicada a la pesca y procesamiento de productos de mar.",
+    },
+    "mattera-hnos-s-a": {
+        "subrubro": "Pesquera",
+        "descripcion": "Empresa pesquera de Grupo Mattera dedicada al procesamiento de pescado y productos de mar en Mar del Plata.",
+    },
+    "blue-nova-mpa-s-a": {
+        "subrubro": "Bebidas / Aguas",
+        "descripcion": "Proyecto de planta de aguas mineralizadas, gasificadas y saborizadas en envases de aluminio (radicación autorizada en 2026).",
+    },
+    "saori-s-a": {
+        "subrubro": "Pesquera",
+        "descripcion": "Firma pesquera radicada en Mar del Plata.",
+    },
+    # --- Cerealeras ---
+    "mar-del-plata-harinas-s-a": {
+        "subrubro": "Molino harinero",
+        "descripcion": "Molino cerealero dedicado a la molienda de granos y producción de harina de trigo, sémola y afrechillo.",
+    },
+    "naika-s-a": {
+        "subrubro": "Acopio y agroinsumos",
+        "descripcion": "Comercialización de insumos agropecuarios, producción, acondicionamiento, acopio y transporte de cereales y oleaginosas.",
+    },
+    # --- Químico y Farmacéuticos ---
+    "b-braun-medical-s-a": {
+        "subrubro": "Tecnología médica",
+        "descripcion": "Fabricación y provisión de equipamiento médico, insumos y soluciones sanitarias para el cuidado de la salud.",
+    },
+    "hd-quimica-s-a": {
+        "subrubro": "Química Oil & Gas",
+        "descripcion": "Desarrollo y fabricación de productos y soluciones químicas biodegradables para la industria de Oil & Gas.",
+    },
+    "h2o-control-s-r-l": {
+        "subrubro": "Química agrícola",
+        "descripcion": "Desarrollo de productos químicos y soluciones de tratamiento y calidad de agua aplicados a la producción agrícola.",
+    },
+    "laboratorios-quimicos-s-r-l-gihon": {
+        "subrubro": "Laboratorio químico",
+        "descripcion": "Síntesis química y elaboración de farmoquímicos (APIs), thimerosal, Omega-3 marino y productos para tratamiento de aguas.",
+    },
+    "mdq-quimica-garvey-s-a": {
+        "subrubro": "Química industrial",
+        "descripcion": "Producción y distribución de productos químicos industriales, soluciones de limpieza, higiene institucional y aditivos alimentarios.",
+    },
+    "norgreen-s-a": {
+        "subrubro": "Laboratorio farma",
+        "descripcion": "Laboratorio farmacéutico fabricante de medicamentos genéricos inyectables y productos hospitalarios para salud pública y privada.",
+    },
+    "quimica-industrial-kubo-s-a": {
+        "subrubro": "Insumos químicos",
+        "descripcion": "Fabricación y distribución de insumos químicos industriales, limpieza, piscinas, control de plagas y drogas de laboratorio.",
+    },
+    "quimicos-essiod-s-a": {
+        "subrubro": "Química fina",
+        "descripcion": "Producción de quelatos y agentes quelantes químicos para aplicaciones industriales y agrícolas (Grupo Larderello).",
+    },
+    "sintecrin-s-r-l": {
+        "subrubro": "Pinturas",
+        "descripcion": "Fabricación de pinturas para interiores, exteriores, techos y pisos (marca Valen) y línea industrial (Daro).",
+    },
+    # --- Polímeros ---
+    "aislatermic-s-a": {
+        "subrubro": "Aislantes térmicos",
+        "descripcion": "Fabricación de aislantes térmicos reflectivos de aluminio e hidrófugos para construcción e industria.",
+    },
+    "beniplast-s-a": {
+        "subrubro": "Envases plásticos",
+        "descripcion": "Fabricación de envases y empaques plásticos: sistema Bag in Box, empaques para alimentos y bolsas para comercio y agro.",
+    },
+    "coomarpes-ltda": {
+        "subrubro": "Pesquera y plásticos",
+        "descripcion": "Cooperativa pesquera con plantas de congelados, empanados, harina y aceite de pescado e inyección de plásticos.",
+    },
+    "fo-ex-s-r-l": {
+        "subrubro": "Film y polietileno",
+        "descripcion": "Fábrica de film y bolsas de polietileno para embalaje industrial y comercial.",
+    },
+    "politub-s-a": {
+        "subrubro": "Tuberías y tanques",
+        "descripcion": "Fabricación de tuberías de polietileno (agua, riego, fibra óptica y energía) y tanques domiciliarios para agua.",
+    },
+    # --- Metalúrgica y Construcción ---
+    "abreu": {
+        "subrubro": "Maquinaria alimentos",
+        "descripcion": "Diseño y fabricación de maquinaria para la industria alimenticia: espirales de congelado, cintas, lavadoras y puertas frigoríficas.",
+    },
+    "comaco-s-r-l": {
+        "subrubro": "Construcción modular",
+        "descripcion": "Diseño y fabricación de obras y edificaciones modulares industrializadas bajo sistema constructivo Off Site.",
+    },
+    "copetraf-ltda": {
+        "subrubro": "Transformadores",
+        "descripcion": "Reparación y mantenimiento de transformadores eléctricos y equipos de potencia.",
+    },
+    "coppens-s-a": {
+        "subrubro": "Calefacción y gas",
+        "descripcion": "Fabricación de calefactores y termotanques a gas y eléctricos para el hogar desde Mar del Plata.",
+    },
+    "df-megafrio-s-r-l": {
+        "subrubro": "Refrigeración comercial",
+        "descripcion": "Fabricación de equipamiento comercial y gastronómico: heladeras, exhibidoras, freezers y cámaras frigoríficas (De Francesco).",
+    },
+    "del-plata-ingenieria-s-a": {
+        "subrubro": "Ingeniería Oil & Gas",
+        "descripcion": "Proyectos y servicios de ingeniería, instrumentación, control y mantenimiento para Oil & Gas, energía y petroquímica.",
+    },
+    "electroterma-mar-del-plata-s-r-l": {
+        "subrubro": "Climatización HVAC",
+        "descripcion": "Fabricación de equipos de termomecánica y HVAC: calefacción, ventilación industrial, climatización naval y extracción de aire.",
+    },
+    "fluence-argentina-s-a": {
+        "subrubro": "Tratamiento de agua",
+        "descripcion": "Diseño y fabricación de plantas paquetizadas de tratamiento de agua, desalinización, efluentes industriales y reúso.",
+    },
+    "gdg-ingenieria-s-r-l": {
+        "subrubro": "Maquinaria envasado",
+        "descripcion": "Fabricación de máquinas envasadoras (Doy Pack, 3 costuras), pesadoras, estuchadoras y líneas alfajoreras.",
+    },
+    "hesparren-s-r-l": {
+        "subrubro": "Mesadas de cuarzo",
+        "descripcion": "Fabricación e instalación de superficies y mesadas de cuarzo a medida bajo la marca Rocktite Quartz.",
+    },
+    "ima-tecmar-s-a": {
+        "subrubro": "Maquinaria packaging",
+        "descripcion": "Diseño y fabricación de máquinas envasadoras para envases flexibles (sachets, sticks), estuchadoras y agrupadores.",
+    },
+    "kahl-group-s-a": {
+        "subrubro": "Automatización industrial",
+        "descripcion": "Fabricación de máquinas abridoras de bolsas automáticas, dosificadores gravimétricos y periféricos para manejo de materiales.",
+    },
+    "maralum": {
+        "subrubro": "Aberturas aluminio",
+        "descripcion": "Fábrica mayorista de aberturas de aluminio en líneas estándar y de alta prestación (Herrero, Módena, A30 y RPT).",
+    },
+    "melograno-hnos-e-hijos-s-r-l": {
+        "subrubro": "Premoldeados",
+        "descripcion": "Fabricación de premoldeados de hormigón y materiales para la construcción.",
+    },
+    "metalurgica-bonano-s-a": {
+        "subrubro": "Carrocerías térmicas",
+        "descripcion": "Fabricación de carrocerías térmicas, furgones, acoplados, semirremolques y unidades especiales para transporte.",
+    },
+    "quiro-med-sacif": {
+        "subrubro": "Equipamiento médico",
+        "descripcion": "Fabricación de equipamiento médico hospitalario en acero inoxidable: camas de terapia, camillas y carros clínicos.",
+    },
+    "qm-cryogenic-s-a": {
+        "subrubro": "Equipos criogénicos",
+        "descripcion": "Diseño y fabricación de tanques criogénicos, recipientes a presión y plantas de GNL (almacenaje y revaporización).",
+    },
+    "qm-equipment-s-a": {
+        "subrubro": "Equipos Oil & Gas",
+        "descripcion": "Diseño y fabricación de equipos modulares de servicio a pozo (fractura, cementación, compresión) para energía e hidrocarburos.",
+    },
+    "solana-s-r-l": {
+        "subrubro": "Obras industriales",
+        "descripcion": "Ingeniería, metalúrgica y construcción de obras industriales, estructuras metálicas, naves y pisos de hormigón.",
+    },
+    "surgeon-car-s-a": {
+        "subrubro": "Desarme y autopartes",
+        "descripcion": "Planta de desarme vehicular y comercialización de autopartes originales recuperadas con envíos a todo el país.",
+    },
+    "ypf-gas-s-a": {
+        "subrubro": "Gas y energía",
+        "descripcion": "División de YPF dedicada a soluciones energéticas, combustibles y distribución de gas.",
+    },
+    # --- Informática ---
+    "grupo-nucleo": {
+        "subrubro": "Tecnología y hardware",
+        "descripcion": "Distribución y comercialización de tecnología, computadoras, notebooks, servidores, monitores y componentes de hardware.",
+    },
+    # --- Otros (Mapa Municipal) ---
+    "siempre-al-fuego-s-a": {
+        "subrubro": "Parrillas",
+        "descripcion": "Diseño y fabricación de parrillas, fogoneros y accesorios para cocinar al fuego (marca Asaparri).",
+    },
+    "celing-mount-s-a-mh-estructuras": {
+        "subrubro": "Estructuras metálicas",
+        "descripcion": "Fabricación y montaje de estructuras metálicas a medida como galpones, techos y soluciones industriales.",
+    },
 }
 
 USER_AGENT = (
@@ -525,10 +814,26 @@ def marker_richness_key(marker: MapaMarker) -> tuple[int, int, int, int]:
     )
 
 
-def slugify_id(rubro: str, nombre: str, idx: int) -> str:
+def slugify_name(nombre: str) -> str:
     base = strip_accents(f"{nombre}").lower()
-    base = re.sub(r"[^a-z0-9]+", "-", base).strip("-")
+    return re.sub(r"[^a-z0-9]+", "-", base).strip("-")
+
+
+def slugify_id(rubro: str, nombre: str, idx: int) -> str:
+    base = slugify_name(nombre)
     return f"{idx:03d}-{base[:48]}"
+
+
+def lookup_company_profile(nombre: str, nombre_mapa: str | None = None) -> tuple[str, str]:
+    """Devuelve (subrubro, descripcion) desde el diccionario de perfiles verificados."""
+    for candidate in (nombre, nombre_mapa or ""):
+        if not candidate:
+            continue
+        key = slugify_name(candidate)
+        profile = VERIFIED_COMPANY_PROFILES.get(key)
+        if profile:
+            return profile.get("subrubro", "").strip(), profile.get("descripcion", "").strip()
+    return "", ""
 
 
 def match_and_build_dataset(
@@ -606,11 +911,14 @@ def match_and_build_dataset(
                     }
                 )
 
+            subrubro, descripcion = lookup_company_profile(comp.nombre, mk.nombre)
             record = {
                 "id": slugify_id(comp.rubro, comp.nombre, idx_counter),
                 "nombre": comp.nombre,
                 "nombre_mapa": mk.nombre,
                 "rubro": comp.rubro,
+                "subrubro": subrubro,
+                "descripcion": descripcion,
                 "lat": mk.lat,
                 "lng": mk.lng,
                 "direccion": mk.direccion,
@@ -655,12 +963,15 @@ def match_and_build_dataset(
                     "mejor_candidato_descartado": closest,
                 }
             )
+            subrubro, descripcion = lookup_company_profile(comp.nombre)
             dataset.append(
                 {
                     "id": slugify_id(comp.rubro, comp.nombre, idx_counter),
                     "nombre": comp.nombre,
                     "nombre_mapa": None,
                     "rubro": comp.rubro,
+                    "subrubro": subrubro,
+                    "descripcion": descripcion,
                     "lat": None,
                     "lng": None,
                     "direccion": "",
@@ -684,12 +995,15 @@ def match_and_build_dataset(
 
     for mk in unmatched_mapa:
         assigned_rubro = MAPA_ONLY_RUBRO_OVERRIDES.get(mk.gid, "Otros (Mapa Municipal)")
+        subrubro, descripcion = lookup_company_profile(mk.nombre)
         dataset.append(
             {
                 "id": slugify_id(assigned_rubro, mk.nombre, idx_counter),
                 "nombre": mk.nombre,
                 "nombre_mapa": mk.nombre,
                 "rubro": assigned_rubro,
+                "subrubro": subrubro,
+                "descripcion": descripcion,
                 "lat": mk.lat,
                 "lng": mk.lng,
                 "direccion": mk.direccion,
@@ -803,6 +1117,19 @@ def print_report(dataset: list[dict[str, Any]], report: dict[str, Any]) -> None:
                 f"  [SOLO MAPA] gid={mk['gid']} | {mk['nombre']} "
                 f"({mk['lat']}, {mk['lng']}) | {contact}"
             )
+
+    with_desc = [d for d in dataset if d.get("descripcion")]
+    without_desc = [d for d in dataset if not d.get("descripcion")]
+    print(
+        f"\n--- 6. ENRIQUECIMIENTO DE DESCRIPCIONES VERIFICADAS "
+        f"({len(with_desc)}/{len(dataset)} verificadas, {len(without_desc)} sin descripción) ---"
+    )
+    if not without_desc:
+        print("  (Todas las empresas tienen descripción verificada)")
+    else:
+        for d in without_desc:
+            motivo = f"web no verificable/caída: {d['web']}" if d.get("web") else "sin sitio web"
+            print(f"  [SIN DESC] [{d['rubro']}] {d['nombre']} ({motivo}) | key='{slugify_name(d['nombre'])}'")
     print(sep + "\n")
 
 

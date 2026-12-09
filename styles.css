@@ -369,6 +369,19 @@ body {
   border-color: #fde047;
 }
 
+.pill-subrubro {
+  background: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.stop-desc {
+  margin: 5px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.32;
+  color: var(--text-muted);
+}
+
 .stop-address {
   margin: 5px 0 0;
   font-size: 0.78rem;
@@ -981,6 +994,21 @@ details[open] > summary.section-title.clickable {
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--text);
+}
+
+.popup-profile {
+  margin: 2px 0 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.popup-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.32;
+  color: var(--text-muted);
 }
 
 .popup-sub {
