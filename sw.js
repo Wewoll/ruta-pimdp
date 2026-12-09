@@ -1,4 +1,4 @@
-const CACHE_NAME = "ruta-pimdp-v4";
+const CACHE_NAME = "ruta-pimdp-v6";
 const APP_ASSETS = [
   "./",
   "./index.html",

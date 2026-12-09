@@ -113,7 +113,7 @@ VERIFIED_COMPANY_PROFILES: dict[str, dict[str, str]] = {
     },
     "milton-s-a-antares": {
         "subrubro": "Cervecería",
-        "descripcion": "Elaboración de cerveza artesanal en múltiples estilos (como Kölsch y otras variedades) desde Mar del Plata.",
+        "descripcion": "Elaboración de cerveza artesanal en múltiples estilos (como Kölsch y otras variedades).",
     },
     "omega-sur-s-a": {
         "subrubro": "Aceite de pescado",
@@ -149,11 +149,11 @@ VERIFIED_COMPANY_PROFILES: dict[str, dict[str, str]] = {
     },
     "supermercado-toledo-s-a": {
         "subrubro": "Supermercados",
-        "descripcion": "Cadena regional de supermercados de Mar del Plata (nave en el parque; actividad interna exacta no verificada en línea).",
+        "descripcion": "Cadena regional de supermercados (actividad específica interna no verificada en línea).",
     },
     "mar-de-messina-s-a": {
         "subrubro": "Pesquera",
-        "descripcion": "Empresa pesquera marplatense dedicada a la captura y procesamiento de pescado.",
+        "descripcion": "Empresa pesquera dedicada a la captura y procesamiento de pescado.",
     },
     "santa-maria-del-mar-srl": {
         "subrubro": "Pesquera / Mariscos",
@@ -165,15 +165,31 @@ VERIFIED_COMPANY_PROFILES: dict[str, dict[str, str]] = {
     },
     "mattera-hnos-s-a": {
         "subrubro": "Pesquera",
-        "descripcion": "Empresa pesquera de Grupo Mattera dedicada al procesamiento de pescado y productos de mar en Mar del Plata.",
+        "descripcion": "Empresa pesquera de Grupo Mattera dedicada al procesamiento de pescado y productos de mar.",
     },
     "blue-nova-mpa-s-a": {
         "subrubro": "Bebidas / Aguas",
-        "descripcion": "Proyecto de planta de aguas mineralizadas, gasificadas y saborizadas en envases de aluminio (radicación autorizada en 2026).",
+        "descripcion": "Proyecto de elaboración de aguas mineralizadas, gasificadas y saborizadas en envases de aluminio.",
     },
     "saori-s-a": {
         "subrubro": "Pesquera",
-        "descripcion": "Firma pesquera radicada en Mar del Plata.",
+        "descripcion": "Empresa del sector pesquero.",
+    },
+    "frigorifico-tournedo-s-a": {
+        "subrubro": "Frigorífico",
+        "descripcion": "Industria cárnica y elaboración de productos alimenticios de origen animal.",
+    },
+    "nucete": {
+        "subrubro": "Aceitunas y aceites",
+        "descripcion": "Sede de la firma alimenticia Nucete, dedicada a aceitunas, aceite de oliva y conservas.",
+    },
+    "teramal-s-a": {
+        "subrubro": "Logística refrigerada",
+        "descripcion": "Conservación de alimentos frescos, almacenamiento en cámaras frigoríficas y soluciones logísticas refrigeradas.",
+    },
+    "uriburu-miguel-pio": {
+        "subrubro": "Conservas cárnicas",
+        "descripcion": "Firma vinculada a Miguel Pío Uriburu (fundador de La Mère Michelle, conservas cárnicas como Changuito y La Negra).",
     },
     # --- Cerealeras ---
     "mar-del-plata-harinas-s-a": {
@@ -257,7 +273,7 @@ VERIFIED_COMPANY_PROFILES: dict[str, dict[str, str]] = {
     },
     "coppens-s-a": {
         "subrubro": "Calefacción y gas",
-        "descripcion": "Fabricación de calefactores y termotanques a gas y eléctricos para el hogar desde Mar del Plata.",
+        "descripcion": "Fabricación de calefactores y termotanques a gas y eléctricos para el hogar.",
     },
     "df-megafrio-s-r-l": {
         "subrubro": "Refrigeración comercial",

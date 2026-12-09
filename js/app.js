@@ -15,7 +15,7 @@ const ACCESS_POINT = {
 };
 
 const STORAGE_STATE_KEY = "ruta_pimdp_state_v1";
-const STORAGE_DATA_CACHE_KEY = "ruta_pimdp_dataset_cache_v3";
+const STORAGE_DATA_CACHE_KEY = "ruta_pimdp_dataset_cache_v5";
 
 const DEFAULT_RUBROS = ["Alimenticios", "Cerealeras"];
 
@@ -109,6 +109,20 @@ function formatKm(km) {
 
 function googleMapsUrl(lat, lng) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
+}
+
+/**
+ * Formatea visualmente la dirección del Mapa Municipal para pantalla chica
+ * acortando "(PARQUE INDUSTRIAL)" sin alterar el dato original en empresas.json.
+ */
+function formatDisplayAddress(raw) {
+  let addr = String(raw ?? "").trim();
+  if (!addr) return "";
+  addr = addr.replace(/\s*\(\s*parque\s+industrial\s*\)\s*/gi, " ");
+  addr = addr.replace(/\s+/g, " ").trim();
+  addr = addr.replace(/^calle\b/i, "Calle");
+  addr = addr.replace(/^(Calle\s+\d+)\s+(\d+)$/i, "$1 al $2");
+  return addr;
 }
 
 function hasValidCoords(company) {
@@ -455,8 +469,11 @@ function buildPrimaryPopupHtml(company, orderNum) {
   const profileHtml = buildPopupProfileHtml(company);
 
   const contactLines = [];
-  if (company.direccion) {
-    contactLines.push(`<span><strong>Dir.:</strong> ${escapeHtml(company.direccion)}</span>`);
+  const formattedAddr = formatDisplayAddress(company.direccion);
+  if (formattedAddr) {
+    contactLines.push(
+      `<span class="popup-address"><span class="addr-pin" aria-hidden="true">📍</span>${escapeHtml(formattedAddr)}</span>`
+    );
   }
   if (company.telefono) {
     contactLines.push(
@@ -506,8 +523,11 @@ function buildSecondaryPopupHtml(company, sec, secLabel) {
   const gmaps = googleMapsUrl(sec.lat, sec.lng);
   const profileHtml = buildPopupProfileHtml(company);
   const contactLines = [];
-  if (sec.direccion) {
-    contactLines.push(`<span><strong>Dir.:</strong> ${escapeHtml(sec.direccion)}</span>`);
+  const formattedSecAddr = formatDisplayAddress(sec.direccion);
+  if (formattedSecAddr) {
+    contactLines.push(
+      `<span class="popup-address"><span class="addr-pin" aria-hidden="true">📍</span>${escapeHtml(formattedSecAddr)}</span>`
+    );
   }
   if (sec.telefono) {
     contactLines.push(
@@ -946,6 +966,10 @@ function renderStopCardHtml(comp, orderNum) {
   const descHtml = (comp.descripcion || "").trim()
     ? `<p class="stop-desc">${escapeHtml(comp.descripcion.trim())}</p>`
     : "";
+  const formattedAddr = formatDisplayAddress(comp.direccion);
+  const addrHtml = formattedAddr
+    ? `<p class="stop-address"><span class="addr-pin" aria-hidden="true">📍</span><span>${escapeHtml(formattedAddr)}</span></p>`
+    : "";
 
   return `
     <article class="stop-card status-${status}" data-card-id="${escapeHtml(comp.id)}">
@@ -959,7 +983,7 @@ function renderStopCardHtml(comp, orderNum) {
             ${multiBadge}
           </div>
           ${descHtml}
-          ${comp.direccion ? `<p class="stop-address">${escapeHtml(comp.direccion)}</p>` : ""}
+          ${addrHtml}
         </div>
       </div>
 
@@ -1006,6 +1030,10 @@ function renderNoCoordsCardHtml(comp) {
   const descHtml = (comp.descripcion || "").trim()
     ? `<p class="stop-desc">${escapeHtml(comp.descripcion.trim())}</p>`
     : "";
+  const formattedAddr = formatDisplayAddress(comp.direccion);
+  const addrHtml = formattedAddr
+    ? `<p class="stop-address"><span class="addr-pin" aria-hidden="true">📍</span><span>${escapeHtml(formattedAddr)}</span></p>`
+    : "";
 
   return `
     <article class="stop-card no-coords-card status-${status}" data-card-id="${escapeHtml(comp.id)}">
@@ -1019,6 +1047,7 @@ function renderNoCoordsCardHtml(comp) {
             <span class="pill pill-warn">Sin ubicación en Mapa Municipal</span>
           </div>
           ${descHtml}
+          ${addrHtml}
         </div>
       </div>
       ${links.length ? `<div class="stop-links">${links.join("")}</div>` : ""}

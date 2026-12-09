@@ -384,8 +384,18 @@ body {
 
 .stop-address {
   margin: 5px 0 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.addr-pin {
   font-size: 0.78rem;
-  color: var(--text-muted);
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .stop-links {
@@ -1023,6 +1033,14 @@ details[open] > summary.section-title.clickable {
   flex-direction: column;
   gap: 3px;
   font-size: 0.77rem;
+}
+
+.popup-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: #334155;
 }
 
 .popup-contact a {
